@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Перемена.Итоги — личный кабинет результатов</title>
+<meta name="claude:search" content="Демо-прототип школьного проекта: личный кабинет, где участник конкурса вводит ID и код и видит результат, статус этапов и список «что дальше». Результат нельзя переслать: водяной знак с ID, короткая сессия, нет кнопки «поделиться». Оформление в духе синего и красного конкурса для школьников «Большая перемена». Отдельный вход для организаторов, баллы по критериям с комментариями.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF0FF;--ink:#17135F;--card:#fff;--brand:#3A32D1;--accent:#FF4B55;--pink:#FF3EA5;--cyan:#27B8F5;--mut:#5B58A0;--line:#D9DCFF;--ok:#12A36B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110E52;--ink:#F3F2FF;--card:#1D1A82;--brand:#6F68FF;--mut:#B9B6FF;--line:#3A35B0;--ok:#35D49A}}
+:root[data-theme="dark"]{--bg:#110E52;--ink:#F3F2FF;--card:#1D1A82;--brand:#6F68FF;--mut:#B9B6FF;--line:#3A35B0;--ok:#35D49A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+.hero{background:#3A32D1;color:#fff;margin:0 -16px;padding:22px 20px 56px;position:relative;overflow:hidden;border-radius:0 0 28px 28px}
+.hero svg.sq{position:absolute;right:-20px;top:-10px;width:200px;opacity:.95}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font:italic 22px/1 "Russo One",sans-serif;transform:skewX(-8deg);display:block;letter-spacing:.5px}
+.dots{width:34px;height:34px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font:italic 30px/1.1 "Russo One",sans-serif;margin:26px 0 8px;transform:skewX(-6deg);transform-origin:left}
+.hero p{margin:0;max-width:30ch;color:#DCDAFF}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-top:-30px;position:relative;box-shadow:0 8px 24px rgba(30,20,120,.14)}
+.card+.card{margin-top:14px}
+h2{font:italic 20px/1.2 "Russo One",sans-serif;margin:0 0 10px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{font:700 16px Onest,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:14px 18px;width:100%;margin-top:16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--brand);border:2px solid var(--brand);margin-top:8px}
+.err{color:var(--accent);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.demo{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.demo button{flex:1;min-width:140px;font:600 14px Onest,sans-serif;padding:10px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.hide{display:none!important}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:12px;padding:8px 0;position:relative}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:11px;top:34px;bottom:-6px;width:2px;background:var(--line)}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.dot.now{background:var(--accent);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,75,85,.2)}}
+.steps small{display:block;color:var(--mut)}
+.env{text-align:center;padding:26px 10px}
+.env .load{display:inline-flex;gap:8px}
+.env .load i{width:12px;height:12px;border-radius:50%;background:var(--brand);animation:bn 1s infinite}
+.env .load i:nth-child(2){background:var(--pink);animation-delay:.15s}
+.env .load i:nth-child(3){background:var(--cyan);animation-delay:.3s}
+@keyframes bn{50%{transform:translateY(-10px)}}
+.res{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.res.blur>*{filter:blur(14px)}
+.wm{position:absolute;inset:-40px;pointer-events:none;display:flex;flex-wrap:wrap;gap:34px 26px;transform:rotate(-24deg);opacity:.13;font:700 13px Onest,sans-serif;z-index:3;align-content:flex-start}
+.badge{display:inline-block;font:italic 15px "Russo One",sans-serif;padding:8px 14px;border-radius:12px;color:#fff;background:var(--ok);transform:skewX(-8deg)}
+.badge.no{background:var(--brand)}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.timer{float:right;font-weight:700;color:var(--mut);font-size:14px}
+.code{font:700 18px "Russo One",sans-serif;letter-spacing:3px;color:var(--brand)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}
+.chk small{display:block;color:var(--mut)}
+.two{display:grid;gap:12px;margin-top:6px}
+.pro,.con{border-radius:14px;padding:12px 14px}
+.pro{background:rgba(18,163,107,.12)}.con{background:rgba(255,75,85,.12)}
+.pro b,.con b{display:block;margin-bottom:2px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.info dt{color:var(--mut)}.info dd{margin:0;font-weight:600}
+details{margin-top:16px;color:var(--mut)}
+summary{cursor:pointer;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:16px;text-align:center}
+.out{margin-top:10px;font-weight:600}
+.tile{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.tile b{display:block;font:italic 17px/1.2 "Russo One",sans-serif}.tile span{color:var(--mut);font-size:14px}
+.back{background:none;border:0;color:var(--brand);font:600 15px Onest,sans-serif;padding:0 0 8px;cursor:pointer}
+.res{border-top:8px solid var(--c)}
+.row{display:flex;gap:8px;margin-top:8px}.row input{min-width:0}.row .n{flex:1}.row .m{width:72px;flex:none}
+.x{flex:none;width:44px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--accent);font-size:18px;cursor:pointer}
+textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);resize:vertical;min-height:60px}
+select{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.cr{border-top:1px solid var(--line);padding:10px 0}.cr b{display:flex;justify-content:space-between;gap:8px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.li button{font:600 14px Onest,sans-serif;border:2px solid var(--brand);color:var(--brand);background:transparent;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tot{font:italic 28px "Russo One",sans-serif;color:var(--brand)}
+.why{color:var(--mut);margin:2px 0 0;font-size:15px}
+.bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.orgtop{position:absolute;right:16px;top:12px;z-index:2;font:600 13px Onest,sans-serif;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{body{display:none}}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div class="wrap">
+<header class="hero">
+<svg class="sq" viewBox="0 0 200 160" fill="none" stroke-width="12" stroke-linecap="round" aria-hidden="true"><path d="M20 30c40-40 70 40 110 0s50-10 60 10" stroke="#27B8F5"/><path d="M70 120c20-30 50 30 80-5" stroke="#FF3EA5"/><circle cx="40" cy="105" r="9" fill="#FF3EA5" stroke="none"/><circle cx="170" cy="95" r="6" fill="#fff" stroke="none"/></svg>
+
+<div class="logo">
+<svg class="dots" viewBox="0 0 34 34" aria-hidden="true"><g fill="#fff"><circle cx="17" cy="4" r="3.2"/><circle cx="28" cy="10" r="3" opacity=".85"/><circle cx="28" cy="24" r="2.8" opacity=".7"/><circle cx="17" cy="30" r="2.5" opacity=".55"/><circle cx="6" cy="24" r="2.2" opacity=".4"/><circle cx="6" cy="10" r="2" opacity=".3"/></g></svg>
+<b>Перемена.Итоги</b>
+</div>
+<h1>Итоги — тебе первому</h1>
+<p>Новая страница личного кабинета: баллы, комментарии и подготовка к этапу.</p>
+</header>
+
+<main>
+<section id="s-home" class="card">
+<h2>Выберите раздел</h2>
+<p style="margin:0 0 8px;color:var(--mut)">У каждого типа пользователя — отдельный личный кабинет.</p>
+<button class="tile" data-role="participant" style="--c:#27B8F5"><b>Участникам</b><span>Вход по ID, результаты, баллы и подача апелляции</span></button>
+<button class="tile" data-role="jury" style="--c:#FF3EA5"><b>Вход для жюри</b><span>Персональный ключ, выставление оценок</span></button>
+<button class="tile" data-role="chiefjury" style="--c:#FF9F1C"><b>Вход для генерального жюри</b><span>Персональный ключ, контроль оценок и рассмотрение апелляций</span></button>
+<button class="tile" data-role="organizer" style="--c:#3A32D1"><b>Организаторам</b><span>Управление критериями, сроками, доступами жюри и результатами</span></button>
+</section>
+
+<section id="s-cat" class="card hide">
+<button class="back" id="homeback" type="button">‹ К выбору раздела</button>
+<h2>Выбери свою категорию</h2>
+<p style="margin:0 0 6px;color:var(--mut)">У каждой категории свой вход. Нужен только ID участника.</p>
+<div id="tiles"></div>
+
+</section>
+
+<section id="s-login" class="card hide">
+<button class="back" id="back" type="button">‹ Другая категория</button>
+<h2 id="ltitle">Вход</h2>
+<label for="id">ID участника (слева вверху в личном кабинете)</label>
+<input id="id" type="text" inputmode="numeric" autocomplete="off">
+<p class="err" id="err" role="alert"></p>
+<button class="btn" id="go">Войти</button>
+<div class="demo"><button id="d1" type="button">Демо: ID с результатом</button></div>
+</section>
+
+<section id="s-wait" class="hide">
+<div class="card"><h2>Где мои результаты</h2>
+<p id="wtxt" style="margin:0"></p>
+<button class="btn" id="open">Открыть результат</button></div>
+<div class="card"><h2>Начни готовиться уже сейчас</h2><p style="margin:0;color:var(--mut)">Документы обычно собирают заранее. Отметь, что уже готово:</p><div id="prep"></div></div>
+<button class="btn alt" id="exit0" type="button">Выйти</button>
+</section>
+
+<section id="s-load" class="card env hide"><div class="load"><i></i><i></i><i></i></div><p>Открываем твой результат…</p></section>
+
+<section id="s-res" class="hide">
+<div class="card res" id="res"><div class="wm" id="wm" aria-hidden="true"></div><span class="timer" id="timer"></span><div class="pop" id="rbody"></div></div>
+<div class="card" id="next"></div>
+<div class="card" id="appealBox">
+  <h2>Апелляция</h2>
+  <p id="appealDeadlineText" class="why"></p>
+  <label for="appealText">Причина апелляции</label>
+  <textarea id="appealText" placeholder="Укажи критерий и объясни, что просишь перепроверить."></textarea>
+  <p class="err" id="appealErr" role="alert"></p>
+  <button class="btn" id="sendAppeal" type="button">Подать апелляцию</button>
+  <div id="myAppeals"></div>
+</div>
+<button class="btn alt" id="exit" type="button">Выйти</button>
+</section>
+
+<section id="s-jlog" class="card hide">
+      <button class="back" id="jback" type="button">‹ Назад</button><h2>Вход для жюри</h2>
+      <h2 id="jloginTitle">Вход для жюри</h2>
+      <label for="jkey">Персональный ключ доступа</label><input id="jkey" type="password" autocomplete="off" placeholder="Ключ, выданный организатором">
+      <p class="err" id="jerr" role="alert"></p><button class="btn" id="jgo" type="button">Войти</button>
+    </section>
+    <section id="s-jury" class="hide">
+      <div class="card"><h2>Личный кабинет жюри</h2><p id="jwelcome" style="margin:0;color:var(--mut)"></p></div>
+      <div class="card"><h2>Выставить баллы</h2><label for="jid">ID участника</label><input id="jid" type="text" inputmode="numeric"><button class="btn alt" id="jload" type="button">Открыть карточку</button><p class="err" id="jscoreErr" role="alert"></p><div id="jscoreForm"></div></div>
+      <div class="card"><h2>Апелляции участников</h2><div id="juryAppeals"></div></div>
+      <button class="btn alt" id="jexit" type="button">Выйти</button>
+    </section>
+    <section id="s-olog" class="card hide">
+<button class="back" id="oback" type="button">‹ Назад</button>
+<h2>Вход для организаторов</h2>
+<label for="opw">Пароль организатора</label>
+<input id="opw" type="password" autocomplete="off">
+<p class="err" id="oerr" role="alert"></p>
+<button class="btn" id="ogo">Войти</button>
+<div class="demo"><button id="od" type="button">Демо: подставить пароль</button></div>
+</section>
+
+<section id="s-org" class="hide">
+<div class="card"><h2>Критерии сезона</h2>
+<p style="margin:0;color:var(--mut)">Меняются каждый сезон. У старых результатов критерии сохраняются.</p>
+<div id="crit"></div><button class="btn alt" id="addc" type="button">Добавить критерий</button></div>
+<div class="card"><h2>Выставить баллы</h2>
+<label for="oid">ID участника</label><input id="oid" type="text" autocomplete="off" placeholder="например, 1727338" inputmode="numeric">
+<p class="err" id="ferr" role="alert"></p>
+<button class="btn alt" id="load" type="button">Открыть карточку</button>
+<div id="form"></div></div>
+<div class="card"><h2>Апелляции и сроки</h2><label for="appealDeadline">Последний день подачи апелляций</label><input id="appealDeadline" type="datetime-local"><button class="btn alt" id="saveDeadline" type="button">Сохранить срок</button><p id="deadlineSaved" class="why"></p><h2 style="margin-top:18px">Апелляции участников</h2><div id="orgAppeals"></div></div>
+      <div class="card"><h2>Доступы жюри</h2><label for="juryName">ФИО / имя члена жюри</label><input id="juryName" type="text" placeholder="Например, Иван Иванов"><label for="juryRole">Тип доступа</label><select id="juryRole"><option value="jury">Жюри</option><option value="chiefjury">Генеральное жюри</option></select><button class="btn" id="makeJury" type="button">Сгенерировать ключ и пароль</button><div id="juryKeys"></div></div>
+      <div class="card"><h2>Участники</h2><div id="list"></div><button class="btn hide" id="pall" type="button">Опубликовать все черновики</button><div class="demo"><button id="seed" type="button">Создать демо-результаты</button></div></div>
+<button class="btn alt" id="oexit" type="button">Выйти</button>
+</section>
+</main>
+<p class="note">Демо-прототип. Страница дополняет основной сайт конкурса, а не заменяет его. Данные вымышленные.</p>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var TH=[["Одежда по погоде и сменная обувь","Проверь прогноз на даты этапа"],["Удобная одежда для активностей","И одна запасная смена"],["Зарядка, павербанк, наушники","Не забудь переходник"],["Личные лекарства и гигиена","По списку организаторов"],["Блокнот, ручка, ноутбук","Для заданий и записей"]];
+var PR=[["Перечитай положение и программу этапа","Поймёшь, чего ждут организаторы"],["Разбери комментарии к баллам","Усиль слабые критерии"],["Потренируй выступление на 2–3 минуты","Лучше перед наставником"],["Выбери спокойное место для подготовки","Библиотека, кабинет с наставником или дом без отвлекающих устройств"],["Продумай дорогу и согласуй отсутствие в школе","Сделай это заранее"]];
+var CATS=[
+{k:"А",n:"1–4 классы",s:"Семейный трек: ты и взрослый старше 18",c:"#FF3EA5",stage:"Семейный слёт",where:"Москва, предновогодний финал",docs:[["Согласие родителей","Подписано, на поездку и обработку данных"],["Документ ребёнка","Свидетельство о рождении или паспорт"],["Документ сопровождающего","Паспорт взрослого старше 18 лет"],["Медицинские данные","Полис ОМС и справка, если её требуют"]],th:[["Тёплая одежда для зимней Москвы","И сменная обувь"],["Документы в одной папке","Ребёнка и взрослого"],["Вода и перекус для дороги","Лёгкий, без крошек"],["Зарядка и наушники","Для дороги"],["Любимая вещь","Для хорошего настроения"]],pro:"Праздник, встречи с экспертами, поездка всей семьёй.",con:"Ехать нужно вместе со взрослым, даты согласуй заранее."},
+{k:"Б",n:"5–7 классы",s:"Финал в детском лагере",c:"#27B8F5",stage:"Финал в лагере",where:"Детский лагерь, место и даты сообщит организатор",docs:[["Согласие родителей","Подписано, на поездку и обработку данных"],["Документ, удостоверяющий личность","Свидетельство о рождении или паспорт"],["Полис ОМС","Оригинал или копия"],["Медицинские данные","Справка и прививки, если их требует лагерь"]],pro:"Эксперты, финальные задания и шанс на «Путешествие мечты».",con:"Смена длится несколько дней, медицинские документы нужны заранее."},
+{k:"В",n:"8–11 классы и студенты СПО",s:"Очный этап, затем финал",c:"#3A32D1",stage:"Очный этап и финал",where:"Площадка этапа, финал в другом городе",docs:[["Согласие родителей","Для несовершеннолетних"],["Документ, удостоверяющий личность","Паспорт"],["Полис ОМС","Оригинал или копия"],["Медицинские данные","Справка и прививки, если их требует площадка"]],pro:"Командные и личные задания, призы до 1 млн рублей.",con:"Нужно отпроситься в школе или колледже и успеть собрать документы."},
+{k:"Г",n:"Старшеклассники из-за рубежа",s:"Финал в детском лагере",c:"#FF9F1C",stage:"Финал в лагере",where:"Детский лагерь, место и даты сообщит организатор",docs:[["Загранпаспорт","Срок действия проверь заранее"],["Документы для въезда","Список даёт организатор"],["Согласие родителей","Для несовершеннолетних"],["Медицинские данные","Страховка и справки по списку лагеря"]],pro:"Шанс получить бюджетное место в российском вузе.",con:"Въезд и документы оформляют заранее, это самый долгий пункт."},];
+var ST={semi:"Полуфиналист",fin:"Финалист",out:"Не прошёл дальше"};
+var DB={crit:[{n:"Командная работа",m:20},{n:"Нестандартное мышление",m:20},{n:"Проектное задание",m:40},{n:"Эрудиция",m:20}],recs:{},juries:{},appeals:[],deadline:"",juryScores:{}};
+try{var sv=JSON.parse(localStorage.getItem("bp-db3")||"null");if(sv&&sv.crit&&sv.recs)DB=sv}catch(e){} DB.juries=DB.juries||{};DB.appeals=DB.appeals||[];DB.juryScores=DB.juryScores||{};DB.deadline=DB.deadline||"";
+function save(){try{localStorage.setItem("bp-db3",JSON.stringify(DB))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var cat=null,cur=null,timerId=null,fails=0,lockT=0,requestedJuryType="jury";
+function sign(id){var h=0;for(var i=0;i<id.length;i++){h=(h*31+id.charCodeAt(i))>>>0}return h.toString(36).toUpperCase().padStart(6,"0").slice(0,6)}
+function show(n){["home","cat","login","wait","load","res","jlog","jury","olog","org"].forEach(function(s){var el=$("s-"+s);if(el)el.classList.toggle("hide",s!==n)});window.scrollTo(0,0)}
+function parse(id){return /^\d{5,10}$/.test(id)}
+function catOf(k){return CATS.filter(function(c){return c.k===k})[0]}
+var DEMO=["1727338","1804512","1951076","2043319","2187654"],DEMO2=["1692005","1755813","1831247","1902468","2016390"];
+function seed(){CATS.forEach(function(c,i){var a=DEMO[i],b=DEMO2[i];
+if(!DB.recs[a])DB.recs[a]=mk(c.k,[[17,"Хорошо распределил роли и поддержал команду."],[15,"Нестандартный ход в решении кейса."],[34,"Чёткая проблема и обоснование, не хватило расчётов."],[16,"Уверенные ответы по теме."]],"semi");
+if(!DB.recs[b])DB.recs[b]=mk(c.k,[[10,"Мало участвовал в командных задачах."],[12,"Решение близко к типовому."],[22,"Проект без проверки на реальных пользователях."],[9,"Ошибки в части вопросов."]],"out")});save()}
+function mk(k,a,st){var it=a.map(function(x,i){var c=DB.crit[i]||{n:"Критерий "+(i+1),m:20};return {n:c.n,m:c.m,s:x[0],c:x[1]}});return {k:k,pub:true,items:it,tot:it.reduce(function(t,x){return t+x.s},0),st:st,v:1,t:Date.now(),log:[Date.now()]}}
+$("homeback").onclick=function(){show("home")};
+Array.prototype.forEach.call(document.querySelectorAll("[data-role]"),function(b){b.onclick=function(){var role=b.dataset.role;if(role==="participant")show("cat");else if(role==="jury"||role==="chiefjury"){requestedJuryType=role;$("jloginTitle").textContent=role==="chiefjury"?"Вход для генерального жюри":"Вход для жюри";$("jkey").value="";$("jerr").textContent="";show("jlog")}else{$("opw").value="";$("oerr").textContent="";show("olog")}}});
+$("tiles").innerHTML=CATS.map(function(c,i){return '<button class="tile" data-i="'+i+'" style="--c:'+c.c+'"><b>'+c.n+'</b><span>'+c.s+'</span></button>'}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#tiles .tile"),function(t){t.onclick=function(){cat=CATS[t.dataset.i];$("ltitle").textContent="Вход: "+cat.n;$("id").placeholder="например, 1727338";$("err").textContent="";$("id").value="";show("login")}});
+$("back").onclick=function(){show("cat")};
+$("d1").onclick=function(){seed();$("id").value=DEMO[CATS.indexOf(cat)];$("err").textContent=""};
+$("go").onclick=function(){
+if(Date.now()<lockT){$("err").textContent="Слишком много попыток. Подожди полминуты.";return}
+var id=$("id").value.replace(/\s/g,"");
+if(!parse(id)){fails++;if(fails>=5){lockT=Date.now()+30000;fails=0}$("err").textContent="ID не подошёл. Он указан слева вверху в личном кабинете конкурса, проверь цифры.";return}
+var r=DB.recs[id];if(r&&!r.pub)r=null;
+if(r&&r.k!==cat.k){$("err").textContent="Этот ID относится к другой категории. Вернись назад и выбери свою.";return}
+fails=0;cur=id;$("err").textContent="";drawPrep($("prep"));
+$("wtxt").textContent=r?"Результат опубликован. Открой его, когда будешь готов.":"Результат пока не опубликован. Загляни позже, а пока начни готовиться.";$("open").classList.toggle("hide",!r);show("wait")};
+$("open").onclick=function(){show("load");setTimeout(render,1200)};
+function groups(){return [["Документы и медданные","d",cat.docs],["Что взять с собой","t",cat.th||TH],["Как подготовиться","p",cat.pr||PR]]}
+function checklist(){return groups().map(function(g){var sd={};try{sd=JSON.parse(localStorage.getItem("bp-"+cat.k+g[1])||"{}")}catch(e){}return '<h2 style="margin:18px 0 0;font-size:17px">'+g[0]+'</h2>'+g[2].map(function(x,i){return '<label class="chk"><input type="checkbox" data-g="'+g[1]+'" data-i="'+i+'"'+(sd[i]?" checked":"")+'><span>'+x[0]+'<small>'+x[1]+'</small></span></label>'}).join("")}).join("")}
+function bind(root){Array.prototype.forEach.call(root.querySelectorAll("input[data-i]"),function(c){c.onchange=function(){var k="bp-"+cat.k+c.dataset.g,s={};try{s=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}s[c.dataset.i]=c.checked;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}}})}
+function drawPrep(el){el.innerHTML=checklist();bind(el)}
+function render(){
+var r=DB.recs[cur];if(!r||!r.pub){out();return}var ok=r.st!=="out",mx=r.items.reduce(function(t,x){return t+x.m},0);$("res").style.setProperty("--c",cat.c);
+$("wm").innerHTML=Array(90).join("<span>"+cur+" · "+new Date().toLocaleTimeString("ru-RU")+"</span>");
+var rows=r.items.map(function(x){return '<div class="cr"><b><span>'+esc(x.n)+'</span><span>'+x.s+' / '+x.m+'</span></b><p class="why">'+(x.c?esc(x.c):"Комментарий не добавлен.")+'</p></div>'}).join("");
+$("rbody").innerHTML='<span class="badge'+(ok?"":" no")+'">'+ST[r.st]+'</span><p style="margin:14px 0 0">Итоговый балл</p><div class="tot">'+r.tot+' из '+mx+'</div>'+rows+(r.v>1?'<p class="note" style="text-align:left">Организатор обновил результат (версия '+r.v+').</p>':'')+'<p>Результат предварительный, окончательные итоги появятся после апелляций.</p><p>Номер проверки для организаторов: <span class="code">'+sign(cur+r.tot)+'</span></p>';
+$("next").innerHTML=ok?'<h2>Поздравляем! Что дальше</h2><p style="margin:0">Следующий этап: '+cat.stage+'. '+esc(cat.where)+'.</p><p class="note" style="text-align:left">Даты и контакт куратора подставим из положения конкурса.</p><h2 style="margin-top:18px">Подготовка к этапу</h2>'+checklist()+'<div class="two"><div class="pro"><b>Что даст этап</b>'+cat.pro+'</div><div class="con"><b>Что учесть</b>'+cat.con+'</div></div>':'<h2>Что делать дальше</h2><div class="two"><div class="pro"><b>Разбери критерии</b>Комментарии выше подскажут, что усилить.</div><div class="pro"><b>Проверь личный рейтинг</b>Часть мест в финале отдают по индивидуальным баллам.</div><div class="pro"><b>Следующий сезон</b>Начни готовиться заранее и собери команду.</div></div>';
+bind($("next"));drawMyAppeals();var dl=$("appealDeadlineText");dl.textContent=DB.deadline?"Срок подачи: "+new Date(DB.deadline).toLocaleString("ru-RU")+(Date.now()>new Date(DB.deadline).getTime()?" · срок истёк":""):"Срок подачи пока не установлен организатором.";$("appealBox").classList.toggle("hide",!r);$("sendAppeal").disabled=!!(DB.deadline&&Date.now()>new Date(DB.deadline).getTime());show("res");var left=120;clearInterval(timerId);
+function tick(){var m=Math.floor(left/60),s=left%60;$("timer").textContent="Сессия: "+m+":"+(s<10?"0":"")+s;if(left--<=0)out()}
+tick();timerId=setInterval(tick,1000)}
+function out(){clearInterval(timerId);cur=null;$("rbody").innerHTML="";$("next").innerHTML="";show("cat")}
+$("exit").onclick=out;$("exit0").onclick=out;
+document.addEventListener("visibilitychange",function(){$("res").classList.toggle("blur",document.hidden)});
+["copy","cut","dragstart"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()})});
+/* организатор */
+
+$("oback").onclick=function(){show("home")};
+
+$("od").onclick=function(){$("opw").value="ORG-2026"};
+$("ogo").onclick=function(){if($("opw").value!=="ORG-2026"){$("oerr").textContent="Пароль не подошёл.";return}drawCrit();drawList();drawAppeals();drawJuries();$("appealDeadline").value=DB.deadline||"";$("form").innerHTML="";show("org")};
+$("oexit").onclick=function(){show("home")};
+function drawCrit(){$("crit").innerHTML=DB.crit.map(function(c,i){return '<div class="row"><input class="n" data-i="'+i+'" value="'+esc(c.n)+'" aria-label="Название критерия"><input class="m" data-m="'+i+'" type="number" min="1" value="'+c.m+'" aria-label="Максимум"><button class="x" data-r="'+i+'" type="button" aria-label="Удалить критерий">×</button></div>'}).join("");
+Array.prototype.forEach.call($("crit").querySelectorAll("input"),function(el){el.onchange=function(){var i=el.dataset.i!==undefined?el.dataset.i:el.dataset.m;if(el.dataset.i!==undefined)DB.crit[i].n=el.value.trim()||DB.crit[i].n;else DB.crit[i].m=Math.max(1,+el.value||1);save()}});
+Array.prototype.forEach.call($("crit").querySelectorAll(".x"),function(b){b.onclick=function(){if(DB.crit.length>1){DB.crit.splice(b.dataset.r,1);save();drawCrit()}}})}
+$("addc").onclick=function(){DB.crit.push({n:"Новый критерий",m:10});save();drawCrit()};
+function drawList(){var ids=Object.keys(DB.recs),dr=0;
+$("list").innerHTML=ids.length?ids.map(function(id){var r=DB.recs[id];if(!r.pub)dr++;return '<div class="li"><span><b>'+esc(id)+'</b> '+(r.pub?"· опубликован":"· черновик")+'<br><small>'+esc((catOf(r.k)||{n:""}).n)+', '+ST[r.st]+', '+r.tot+' б., версия '+r.v+'</small></span><span class="bt"><button data-e="'+esc(id)+'" type="button">Изменить</button><button data-p="'+esc(id)+'" type="button">'+(r.pub?"Скрыть":"Опубликовать")+'</button></span></div>'}).join(""):'<p style="color:var(--mut);margin:0">Пока нет результатов.</p>';
+$("pall").classList.toggle("hide",!dr);$("pall").textContent="Опубликовать все черновики ("+dr+")";
+Array.prototype.forEach.call($("list").querySelectorAll("[data-e]"),function(b){b.onclick=function(){$("oid").value=b.dataset.e;form(b.dataset.e)}});
+Array.prototype.forEach.call($("list").querySelectorAll("[data-p]"),function(b){b.onclick=function(){var r=DB.recs[b.dataset.p];r.pub=!r.pub;save();drawList()}})}
+$("pall").onclick=function(){Object.keys(DB.recs).forEach(function(k){DB.recs[k].pub=true});save();drawList()};
+$("seed").onclick=function(){seed();drawList()};
+$("load").onclick=function(){var id=$("oid").value.trim().toUpperCase();if(!parse(id)){$("ferr").textContent="Введи ID участника из личного кабинета.";$("form").innerHTML="";return}$("ferr").textContent="";form(id)};
+function form(id){var r=DB.recs[id],it=r?r.items:DB.crit.map(function(c){return {n:c.n,m:c.m,s:0,c:""}});
+$("form").innerHTML='<p style="margin:12px 0 0;font-weight:600">'+esc(id)+(r?' · версия '+r.v:' · новый результат')+'</p>'+it.map(function(x,i){return '<div class="cr"><b><span>'+esc(x.n)+'</span><span>макс. '+x.m+'</span></b><label for="s'+i+'">Баллы</label><input id="s'+i+'" data-s="'+i+'" type="number" min="0" max="'+x.m+'" value="'+x.s+'"><label for="c'+i+'">За что поставлены баллы</label><textarea id="c'+i+'">'+esc(x.c)+'</textarea></div>'}).join("")+'<label for="kk">Категория участника</label><select id="kk">'+CATS.map(function(c){return '<option value="'+c.k+'"'+(r&&r.k===c.k?" selected":"")+'>'+esc(c.n)+'</option>'}).join("")+'</select><label for="tot">Итоговый балл</label><input id="tot" type="number" value="'+(r?r.tot:0)+'"><label for="st">Статус</label><select id="st">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(r&&r.st===k?" selected":"")+'>'+ST[k]+'</option>'}).join("")+'</select><p class="err" id="serr" role="alert"></p><button class="btn" id="sv" type="button">Сохранить и показать участнику</button>';
+Array.prototype.forEach.call($("form").querySelectorAll("[data-s]"),function(el){el.oninput=function(){var t=0;Array.prototype.forEach.call($("form").querySelectorAll("[data-s]"),function(e){t+=+e.value||0});$("tot").value=t}});
+$("sv").onclick=function(){var items=[];for(var i=0;i<it.length;i++){var v=+$("s"+i).value;if(isNaN(v)||v<0||v>it[i].m){$("serr").textContent="Баллы по критерию «"+it[i].n+"» должны быть от 0 до "+it[i].m+".";return}items.push({n:it[i].n,m:it[i].m,s:v,c:$("c"+i).value.trim()})}
+var old=DB.recs[id];DB.recs[id]={k:$("kk").value,items:items,tot:+$("tot").value||0,st:$("st").value,v:old?old.v+1:1,t:Date.now(),pub:!!(old&&old.pub),log:(old?old.log:[]).concat(Date.now())};save();drawList();$("form").innerHTML='<p class="out">'+(old&&old.pub?"Сохранено. Участник увидит обновлённый результат.":"Сохранено как черновик. Нажми «Опубликовать» в списке ниже, чтобы участник увидел результат.")+'</p>'}}
+
+// Апелляции, отдельный кабинет жюри и управление ключами (демо-хранилище браузера).
+var activeJury=null;show("home");
+function drawMyAppeals(){var mine=DB.appeals.filter(function(a){return a.id===cur});$("myAppeals").innerHTML=mine.length?'<h3>Мои обращения</h3>'+mine.map(function(a){return '<div class="cr"><b>Апелляция · '+new Date(a.created).toLocaleString("ru-RU")+'</b><p>'+esc(a.text)+'</p><small>Статус: '+esc(a.status)+(a.reply?' · Ответ: '+esc(a.reply):'')+'</small></div>'}).join(""):""}
+$("sendAppeal").onclick=function(){var t=$("appealText").value.trim();if(!cur||!t){$("appealErr").textContent="Напиши причину апелляции.";return}if(DB.deadline&&Date.now()>new Date(DB.deadline).getTime()){$("appealErr").textContent="Срок подачи апелляций истёк.";return}if(DB.appeals.some(function(a){return a.id===cur&&a.status!=="Отклонена"&&a.status!=="Рассмотрена"})){$("appealErr").textContent="По этому ID уже есть незакрытая апелляция.";return}DB.appeals.push({id:cur,text:t,created:Date.now(),status:"Новая",reply:""});save();$("appealText").value="";$("appealErr").textContent="Апелляция зарегистрирована в демо-системе.";drawMyAppeals()};
+function randKey(){var a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";var out="";for(var i=0;i<18;i++)out+=a[Math.floor(Math.random()*a.length)];return out}
+$("jback").onclick=function(){show("home")};
+$("jgo").onclick=function(){var key=$("jkey").value;var found=Object.keys(DB.juries).filter(function(k){var j=DB.juries[k];return j.key===key&&j.active!==false&&(j.role||"jury")===requestedJuryType})[0];if(!found){$("jerr").textContent="Ключ не найден или доступ отключён.";return}activeJury=found;$("jwelcome").textContent="Вы вошли как: "+DB.juries[found].name;drawJuryAppeals();$("jscoreForm").innerHTML="";show("jury")};
+$("jexit").onclick=function(){activeJury=null;show("home")};
+$("jload").onclick=function(){var id=$("jid").value.trim();if(!parse(id)){$("jscoreErr").textContent="Проверь ID участника.";return}var rec=DB.recs[id],items=rec?rec.items:DB.crit.map(function(c){return {n:c.n,m:c.m,s:0,c:""}});$("jscoreErr").textContent="";$("jscoreForm").innerHTML='<p><b>'+esc(id)+'</b></p>'+items.map(function(x,i){return '<div class="cr"><b>'+esc(x.n)+' · максимум '+x.m+'</b><label>Баллы</label><input type="number" min="0" max="'+x.m+'" id="js'+i+'" value="'+(x.s||0)+'"><label>Комментарий</label><textarea id="jc'+i+'">'+esc(x.c||"")+'</textarea></div>'}).join("")+'<button class="btn" id="jsave" type="button">Сохранить оценку жюри</button><p class="err" id="jvErr"></p>';
+$("jsave").onclick=function(){var vals=[];for(var i=0;i<items.length;i++){var v=+$ ("js"+i).value;if(!Number.isFinite(v)||v<0||v>items[i].m){$("jvErr").textContent="Баллы должны быть в пределах критерия.";return}vals.push({n:items[i].n,m:items[i].m,s:v,c:$("jc"+i).value.trim()})}DB.juryScores[id]=DB.juryScores[id]||{};DB.juryScores[id][activeJury]={items:vals,total:vals.reduce(function(t,x){return t+x.s},0),at:Date.now()};save();$("jvErr").textContent="Оценка сохранена."}
+};
+function drawJuryAppeals(){var arr=DB.appeals;$("juryAppeals").innerHTML=arr.length?arr.map(function(a,i){return '<div class="cr"><b>ID '+esc(a.id)+' · '+esc(a.status)+'</b><p>'+esc(a.text)+'</p><label>Ответ / решение</label><textarea id="jr'+i+'">'+esc(a.reply||"")+'</textarea><div class="row"><select id="jsel'+i+'"><option '+(a.status==="Новая"?"selected":"")+'>Новая</option><option '+(a.status==="Рассматривается"?"selected":"")+'>Рассматривается</option><option '+(a.status==="Рассмотрена"?"selected":"")+'>Рассмотрена</option><option '+(a.status==="Отклонена"?"selected":"")+'>Отклонена</option></select><button class="x" style="width:auto;padding:6px 12px" data-jr="'+i+'">Сохранить</button></div></div>'}).join(""):'<p class="why">Апелляций пока нет.</p>';Array.prototype.forEach.call($("juryAppeals").querySelectorAll("[data-jr]"),function(b){b.onclick=function(){var a=DB.appeals[+b.dataset.jr];a.reply=$("jr"+b.dataset.jr).value.trim();a.status=$("jsel"+b.dataset.jr).value;save();drawJuryAppeals()}})}
+function drawAppeals(){var el=$("orgAppeals");el.innerHTML=DB.appeals.length?DB.appeals.map(function(a,i){return '<div class="cr"><b>ID '+esc(a.id)+' · '+esc(a.status)+'</b><p>'+esc(a.text)+'</p><small>'+new Date(a.created).toLocaleString("ru-RU")+'</small><p class="why">'+(a.reply?'Ответ: '+esc(a.reply):'Ответ пока не добавлен.')+'</p></div>'}).join(""):'<p class="why">Апелляций пока нет.</p>'}
+$("saveDeadline").onclick=function(){DB.deadline=$("appealDeadline").value;save();$("deadlineSaved").textContent=DB.deadline?"Срок сохранён: "+new Date(DB.deadline).toLocaleString("ru-RU"):"Срок подачи не установлен.";drawAppeals()};
+$("makeJury").onclick=function(){var name=$("juryName").value.trim();if(!name){alert("Укажи имя члена жюри.");return}var id="jury-"+Date.now().toString(36),key=randKey();DB.juries[id]={name:name,key:key,role:$("juryRole").value,active:true,created:Date.now()};save();$("juryName").value="";drawJuries();$("juryKeys").innerHTML='<div class="pro"><b>Новый доступ создан</b>'+esc(name)+'<br>Ключ: <span class="code">'+esc(key)+'</span><p>Скопируй и передай ключ члену жюри. Повторно он не отображается.</p></div>'};
+function drawJuries(){$("juryKeys").innerHTML=Object.keys(DB.juries).map(function(id){var j=DB.juries[id];return '<div class="li"><span><b>'+esc(j.name)+'</b><br><small>'+(j.role==='chiefjury'?'Генеральное жюри':'Жюри')+' · '+(j.active?'Доступ активен':'Доступ отключён')+'</small></span><button data-jtoggle="'+id+'">'+(j.active?'Отключить':'Включить')+'</button></div>'}).join("")||'<p class="why">Ключи ещё не создавались.</p>';Array.prototype.forEach.call($("juryKeys").querySelectorAll("[data-jtoggle]"),function(b){b.onclick=function(){var j=DB.juries[b.dataset.jtoggle];j.active=!j.active;save();drawJuries()}})}
+
+</script>
+</body>
+</html>
